@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
   const SCHEMA_VERSION = 1;
   const MAX_AMOUNT = 10000000000; // Rs 100,000,000.00 in cents — sanity ceiling for a single entry
 

@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'mu.personalfinance.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'mu.personalfinance.app'
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as Integer)
+        versionName '1.1.0'
+    }
+    signingConfigs {
+        release {
+            // Same key for every build so updates install over the existing app and keep its data.
+            storeFile file('../release.keystore')
+            // The key file is password-encrypted; the password exists only as the GitHub secret KEYSTORE_PASSWORD.
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'finance'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }

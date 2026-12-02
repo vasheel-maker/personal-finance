@@ -159,7 +159,13 @@ window.APP = (function () {
   A.bar = (pct, cls, tickPct) => h`<div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i class="${cls || ''}" style="width:${Math.max(0, Math.min(100, pct))}%"></i>${tickPct != null ? h`<span class="tick" style="left:${Math.max(0, Math.min(100, tickPct))}%"></span>` : ''}</div>`;
   A.statusBadge = st => { const m = { paid: ['good', 'Paid'], nil: ['muted', 'Nothing due'], partial: ['warn', 'Partially paid'], overdue: ['bad', 'Overdue'], failed: ['bad', 'Failed'], 'due-today': ['warn', 'Due today'], upcoming: ['info', 'Upcoming'], cancelled: ['muted', 'Cancelled'], expected: ['info', 'Expected'], received: ['good', 'Received'], 'in-opening': ['muted', 'In opening balance'], delayed: ['bad', 'Delayed'] }[st] || ['muted', st]; return A.badge(m[0], m[1]); };
   A.kv = rows => h`<div class="kv">${rows.map(r => r ? h`<div class="${r[2] ? 'total' : ''}">${r[0]}</div><div class="${r[2] ? 'total' : ''}">${r[1]}</div>` : '')}</div>`;
+  A.inApp = () => !!(window.AndroidBridge && window.AndroidBridge.saveFile);
   A.download = (name, content, type) => {
+    if (A.inApp() && typeof content === 'string') { // Android app: write straight to the phone's Download folder
+      const r = String(window.AndroidBridge.saveFile(name, (type || 'text/plain').split(';')[0], content));
+      if (r.indexOf('ERROR') === 0) A.toast('Could not save the file: ' + r.slice(6), null, true); else A.toast('Saved to ' + r);
+      return;
+    }
     const blob = content instanceof Blob ? content : new Blob([content], { type: type || 'text/plain;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

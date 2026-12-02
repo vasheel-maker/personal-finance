@@ -206,7 +206,7 @@
     A.S = s; FE.ensureObligations(A.S, FE.addDays(A.today(), 100));
     if (A.S.settings.pin) A.locked = true;
     if (navigator.storage && navigator.storage.persist) { navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { A.ui.persisted = !!p; }).catch(() => { A.ui.persisted = false; }); }
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.AndroidBridge) navigator.serviceWorker.register('sw.js').catch(() => { });
     window.addEventListener('focus', async () => { try { const cur = await A.store.load(); if (cur && cur.meta.revision > A.S.meta.revision) { A.S = cur; A.render(); A.toast('Updated with changes made in another window'); } } catch (e) { /* ignore */ } });
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener && window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => A.afterRender());
     A.render();

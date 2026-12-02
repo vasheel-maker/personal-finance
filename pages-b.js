@@ -252,7 +252,7 @@
   A.objectiveProgress = objectiveProgress;
   A.on('rep', ds => { A.ui[ds.k] = ds.v; A.ui.repOffset = 0; A.render(); });
   A.on('rep-off', ds => { A.ui.repOffset = Number(ds.v); A.render(); });
-  A.on('print', () => window.print());
+  A.on('print', () => { if (window.AndroidBridge && window.AndroidBridge.print) window.AndroidBridge.print(); else window.print(); });
   A.on('rep-csv', () => { const r = A.ui.lastReport; const rows = [['Report', r.label], ['From', r.from], ['To', r.to], ['Opening cash', FE.centsToPlain(r.opening)], ['Income received', FE.centsToPlain(r.income.total)], ['Expenditure', FE.centsToPlain(r.expenditure)], ['Closing cash', FE.centsToPlain(r.closing)], [], ['Category', 'Budget', 'Actual', 'Variance']].concat(r.rows.map(x => [x.name, FE.centsToPlain(x.budget), FE.centsToPlain(x.actual), FE.centsToPlain(x.variance)])).concat([[], ['Investment contributions', FE.centsToPlain(r.invest)], ['Credit card repayments', FE.centsToPlain(r.ccRepay)], ['Mutual Aid interest (model)', FE.centsToPlain(r.maInt)], ['Mutual Aid principal repaid (model)', FE.centsToPlain(r.maPrin)]]); A.download('report-' + r.from + '-to-' + r.to + '.csv', '﻿' + rows.map(rw => rw.map(c => FE.csvCell(c, /^-?\d+\.\d{2}$/.test(String(c)))).join(',')).join('\r\n'), 'text/csv;charset=utf-8'); });
 
   // ================================================================ OBJECTIVES
