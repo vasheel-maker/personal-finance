@@ -269,6 +269,13 @@
     return { format: BACKUP_FORMAT, schemaVersion: FE.SCHEMA_VERSION, appVersion: FE.APP_VERSION, exportedAt: new Date().toISOString(), counts: { transactions: data.transactions.length, accounts: data.accounts.length, obligations: data.obligations.length }, checksum: sha256(canonical(data)), data };
   }
   const MIGRATIONS = { /* 1: state => state  — add future schema upgrades here, keyed by the version they upgrade FROM */ };
+  // Additive defaults for features introduced after a state was first saved (no schema change needed).
+  function ensureDefaults(s) {
+    s.settings = s.settings || {};
+    if (!s.settings.checkin) s.settings.checkin = { daily: true, confirmDue: true, routines: [{ id: 'rt_groceries', dow: 6, categoryId: 'food', question: 'Did you do the groceries today?', label: 'Weekly groceries', enabled: true }] };
+    if (!s.checkins) s.checkins = {};
+    return s;
+  }
   function migrate(state) {
     let v = state.schemaVersion || 1; const log = [];
     while (v < FE.SCHEMA_VERSION) { const fn = MIGRATIONS[v]; if (!fn) throw new Error('No migration from schema ' + v); state = fn(state); v++; state.schemaVersion = v; log.push('Upgraded to schema ' + v); }
@@ -303,7 +310,7 @@
     const sum = sha256(canonical(obj.data));
     if (sum !== obj.checksum) errors.push('Checksum mismatch — the file has been altered or corrupted.');
     let state = obj.data, log = [];
-    try { const m = migrate(state); state = m.state; log = m.log; } catch (e) { errors.push(e.message); }
+    try { const m = migrate(state); state = ensureDefaults(m.state); log = m.log; } catch (e) { errors.push(e.message); }
     errors.push(...validateState(state));
     if (obj.counts && state.transactions && obj.counts.transactions !== state.transactions.length) errors.push('Transaction count does not match the backup header.');
     if (state.meta && state.meta.dataset === 'test') warnings.push('This backup is marked as TEST data.');
@@ -316,6 +323,6 @@
     if (state.audit.length > 5000) state.audit.splice(0, state.audit.length - 5000);
   }
 
-  Object.assign(FE, { recommendations, alerts, decemberRecovery, periodReport, weeklyReport, csvCell, toCSV, transactionsCSV, parseCSV, parseImportDate, importHash, buildImport, sha256, canonical, BACKUP_FORMAT, makeBackup, migrate, validateState, validateBackup, audit });
+  Object.assign(FE, { recommendations, alerts, decemberRecovery, periodReport, weeklyReport, csvCell, toCSV, transactionsCSV, parseCSV, parseImportDate, importHash, buildImport, sha256, canonical, BACKUP_FORMAT, makeBackup, migrate, ensureDefaults, validateState, validateBackup, audit });
   return FE;
 });

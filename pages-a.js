@@ -48,7 +48,7 @@
     const ev = FE.loanById(A.S, 'ev'); const gross = (FE.salaryEntryFor(A.S, FE.ymOf(t)) || {}).earnings;
     const grossAmt = gross ? Object.values(gross).reduce((a, b) => a + b, 0) : null;
     const payrollDebt = (ma && !ma.settlement ? ma.instalment : 0) + (ev ? ev.principalInstalment + ev.interestInstalment : 0);
-    return h`${pageHead('Overview', D(t, { weekday: true }) + ' · Salary cycle ' + D(cyc.start) + ' – ' + D(cyc.end) + (s.partialCycle ? ' (records start ' + D(A.S.meta.openingDate) + ')' : ''), h`<button class="primary" data-act="quick-add">+ Add transaction</button>`)}
+    return h`${pageHead('Overview', D(t, { weekday: true }) + ' · Salary cycle ' + D(cyc.start) + ' – ' + D(cyc.end) + (s.partialCycle ? ' (records start ' + D(A.S.meta.openingDate) + ')' : ''), h`<button data-act="checkin-now">Daily check-in</button><button class="primary" data-act="quick-add">+ Add expense</button>`)}
     <div class="grid g3">
       <div class="card figure hero"><div class="label">1 · Cash in your bank accounts ${A.badge('actual')}</div><div class="value big">${M(s.cash)}</div><div class="sub">Recorded balances today; excludes income not yet received.</div>
         ${A.explain(h`${A.kv(A.S.accounts.filter(a => !a.archived).map(a => [a.name, M(s.byAccount[a.id] || 0)]).concat([['Total', M(s.cash), true]]))}`, 'By account')}</div>

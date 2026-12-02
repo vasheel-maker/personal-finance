@@ -203,3 +203,30 @@ details.explain .body { margin-top: 8px; padding: 10px; background: var(--surfac
 .form-grid.filters { grid-template-columns: 2fr repeat(5, minmax(0, 1fr)); }
 @media (max-width: 1080px) { .form-grid.filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .form-grid.filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form-grid.filters > :first-child { grid-column: 1 / -1; } }
+/* ---- interaction layer: chips, fast entry, check-in, bottom navigation ---- */
+.hidden { display: none !important; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.chip { border-radius: 99px; padding: 6px 12px; min-height: 36px; font-size: .88rem; background: var(--surface); border: 1px solid var(--border-strong); }
+.chip.on { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip.ghost { border-style: dashed; color: var(--text-2); }
+.chip-date { width: auto; min-height: 36px; border-radius: 99px; padding: 4px 10px; font-size: .85rem; }
+.qe-amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 14px 0 2px; }
+.qe-amount .cur { font-size: 1.4rem; color: var(--text-2); font-weight: 600; }
+.qe-amount input { font-size: 2.2rem; font-weight: 700; text-align: center; border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; max-width: 260px; background: transparent; font-variant-numeric: tabular-nums; }
+.qe-amount input:focus { outline: none; border-bottom-color: var(--accent); }
+.qe-type { display: flex; width: 100%; } .qe-type button { flex: 1; }
+.ci-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; background: var(--surface-2); }
+.ci-card b { display: block; }
+.bnav { display: none; }
+@media (max-width: 760px) {
+  .fab, .menu-btn { display: none !important; }
+  .main { padding-bottom: 96px; }
+  .bnav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: var(--surface); border-top: 1px solid var(--border); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); align-items: end; }
+  .bnav a, .bnav button { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: .7rem; color: var(--text-2); text-decoration: none; border: 0; background: none; min-height: 48px; justify-content: center; padding: 2px; border-radius: 10px; }
+  .bnav span { font-size: 1.25rem; line-height: 1.2; }
+  .bnav a.on { color: var(--accent); font-weight: 600; }
+  .bnav .bnav-add { background: var(--accent); color: var(--accent-text); font-size: 1.8rem; font-weight: 400; width: 56px; height: 56px; min-height: 56px; border-radius: 50%; justify-self: center; margin-top: -18px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  .sheet-bg { align-items: flex-end; padding: 0; }
+  .modal.sheet { width: 100%; border-radius: 16px 16px 0 0; max-height: 92vh; overflow-y: auto; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+}
+.modal.sheet .modal-actions { position: sticky; bottom: 0; background: var(--surface); padding: 10px 0 2px; margin-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }

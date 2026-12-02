@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
   const SCHEMA_VERSION = 1;
   const MAX_AMOUNT = 10000000000; // Rs 100,000,000.00 in cents — sanity ceiling for a single entry
 
@@ -214,7 +214,7 @@
     return {
       schemaVersion: SCHEMA_VERSION,
       meta: { createdAt: new Date().toISOString(), appVersion: APP_VERSION, revision: 0, lastBackupAt: null, setupComplete: false, openingDate, dataset: opts.dataset || 'live', needsProfile: true },
-      settings: {"theme":"auto","weekMode":"cycle","emergencyReserve":0,"emergencyReserveConfirmed":false,"holidayRule":"preceding","decemberRule":"early","decemberDay":23,"boardFeeDay":"month-end","boardFeesExpected":0,"lookAheadIncludeBonus":false,"lookAheadIncludeBoardFees":true,"maSettlementOffsetDays":2,"maDeductionLag":1,"maHoldDays":92,"thresholds":[75,90,100],"paceTolerance":15,"reminders":{"schoolFeeDaysBefore":[3,0],"onSalary":true,"autoDeductionDaysBefore":3,"backupDays":7,"reconcileDays":30},"alertsOff":{},"pin":null,"holidays":{"added":[],"removed":[]},"savingsTargets":[],"cycleBudgetBasis":"monthly"},
+      settings: {"theme":"auto","weekMode":"cycle","emergencyReserve":0,"emergencyReserveConfirmed":false,"holidayRule":"preceding","decemberRule":"early","decemberDay":23,"boardFeeDay":"month-end","boardFeesExpected":0,"lookAheadIncludeBonus":false,"lookAheadIncludeBoardFees":true,"maSettlementOffsetDays":2,"maDeductionLag":1,"maHoldDays":92,"thresholds":[75,90,100],"paceTolerance":15,"reminders":{"schoolFeeDaysBefore":[3,0],"onSalary":true,"autoDeductionDaysBefore":3,"backupDays":7,"reconcileDays":30},"alertsOff":{},"pin":null,"holidays":{"added":[],"removed":[]},"savingsTargets":[],"cycleBudgetBasis":"monthly","lastAccountId":"acc1","checkin":{"daily":true,"confirmDue":true,"routines":[{"id":"rt_groceries","dow":6,"categoryId":"food","question":"Did you do the groceries today?","label":"Weekly groceries","enabled":true}]}},
       accounts: [], categories: [], transactions: [], schedules: [], obligations: [], cards: [], loans: [], funds: [], investments: [], assets: [], otherLiabilities: [],
       salaryHistory: [], salaryScenarioIncrements: [], salaryDates: {}, bonuses: [], incomeEvents: {}, cycleProvisions: {}, reconciliations: [], scenarios: [], objectives: [], recoveryChecklist: {}, audit: []
     };

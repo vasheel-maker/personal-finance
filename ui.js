@@ -99,8 +99,8 @@ window.APP = (function () {
   };
   A.modal = function (opts) {
     A.closeModal();
-    const bg = document.createElement('div'); bg.className = 'modal-bg';
-    bg.innerHTML = String(h`<div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${opts.title}">
+    const bg = document.createElement('div'); bg.className = 'modal-bg' + (opts.sheet ? ' sheet-bg' : '');
+    bg.innerHTML = String(h`<div class="modal ${opts.wide ? 'wide' : ''} ${opts.sheet ? 'sheet' : ''}" role="dialog" aria-modal="true" aria-label="${opts.title}">
       <div class="row between"><h2 style="margin:0">${opts.title}</h2><button class="small" data-close aria-label="Close">✕</button></div>
       <form novalidate><div class="errors" hidden></div>${opts.body}
       <div class="modal-actions">${opts.extraActions || ''}<button type="button" data-close>${opts.cancelLabel || 'Cancel'}</button>${opts.onSubmit ? h`<button type="submit" class="primary">${opts.submitLabel || 'Save'}</button>` : ''}</div></form></div>`);
@@ -234,7 +234,8 @@ window.APP = (function () {
       ${A.storageKind !== 'indexeddb' ? h`<div class="banner">IndexedDB is unavailable in this browser; data is kept in less robust local storage. Back up frequently.</div>` : ''}
       <div class="app"><nav class="sidebar" aria-label="Main"><div class="brand"><span aria-hidden="true">₨</span><div>Personal Finance<small>Mauritius · v${FE.APP_VERSION}</small></div></div>
       ${A.navGroups.map(g => h`<div class="nav-group">${g.name}</div><div class="nav">${g.ids.map(i => h`<a href="#/${i}" class="${i === id ? 'active' : ''}" ${i === id ? A.raw('aria-current="page"') : ''}>${A.pages[i].label}</a>`)}</div>`)}
-      </nav><main class="main" id="main"><div class="row no-print" style="margin-bottom:8px"><button class="menu-btn small" data-act="menu" aria-label="Open menu">☰ Menu</button></div>${body}</main></div>
+      </nav><main class="main" id="main">${body}</main></div>
+      <nav class="bnav no-print" aria-label="Quick navigation"><a href="#/overview" class="${id === 'overview' ? 'on' : ''}"><span aria-hidden="true">⌂</span>Home</a><a href="#/weekly" class="${id === 'weekly' ? 'on' : ''}"><span aria-hidden="true">▦</span>Week</a><button class="bnav-add" data-act="quick-add" aria-label="Add an expense">+</button><a href="#/calendar" class="${id === 'calendar' ? 'on' : ''}"><span aria-hidden="true">◷</span>Bills</a><button data-act="menu" aria-label="Open menu"><span aria-hidden="true">☰</span>Menu</button></nav>
       ${!['transactions', 'overview'].includes(id) ? h`<button class="primary fab no-print" data-act="quick-add">+ Add transaction</button>` : ''}`);
     A._lastPage = id; if (keepScroll) window.scrollTo(0, scrollY); else window.scrollTo(0, 0);
     A.afterRender();

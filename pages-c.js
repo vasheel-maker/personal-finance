@@ -47,6 +47,7 @@
         <div class="table-wrap" style="max-height:260px"><table><tbody>${hol.map(([d, n]) => h`<tr><td class="num">${D(d, { weekday: true })}</td><td>${n}</td><td class="right"><button class="small" data-act="rm-hol" data-d="${d}">Remove</button></td></tr>`)}</tbody></table></div>
         <button class="small" data-act="add-hol">Add holiday</button>${s.holidays.removed.length ? h` <button class="small" data-act="reset-hol">Restore removed (${s.holidays.removed.length})</button>` : ''}</div>
     </div>
+    ${A.checkinSettings ? A.checkinSettings() : ''}
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h2>Alerts</h2><form id="set-alerts">${ALERT_FAMILIES.map(([k, l]) => A.f.check('a_' + k, l, !s.alertsOff[k]))}</form><button class="primary small" data-act="save-alerts">Save alert choices</button></div>
       <div class="card"><h2>Security</h2><p class="small"><b>Data location:</b> stored only in this browser's IndexedDB on this computer. Nothing is sent anywhere; there is no analytics, tracking or online service.</p>
@@ -75,7 +76,7 @@
   A.on('pin-off', () => A.commit('PIN removed', S => { S.settings.pin = null; }));
   A.on('lock-now', () => { A.locked = true; A.render(); });
   A.lockScreen = () => h`<div class="center-screen"><form class="card" style="width:320px" id="lockform"><h2>Personal Finance</h2><p class="small muted">Enter your PIN.</p><input type="password" inputmode="numeric" name="pin" autocomplete="off" aria-label="PIN" autofocus><div class="errors" hidden style="margin-top:8px"></div><button class="primary" style="margin-top:10px;width:100%" data-act="unlock">Unlock</button><p class="tiny" style="margin-top:10px">Forgotten PIN? Restore from a backup in a new browser profile. The PIN cannot be recovered.</p></form></div>`;
-  A.on('unlock', () => { const f = document.getElementById('lockform'); const p = A.S.settings.pin; if (FE.sha256(p.salt + ':' + f.pin.value) === p.hash) { A.locked = false; A.render(); } else { const e = f.querySelector('.errors'); e.hidden = false; e.textContent = 'Incorrect PIN.'; f.pin.value = ''; } });
+  A.on('unlock', () => { const f = document.getElementById('lockform'); const p = A.S.settings.pin; if (FE.sha256(p.salt + ':' + f.pin.value) === p.hash) { A.locked = false; A.render(); setTimeout(() => A.maybeCheckin(), 200); } else { const e = f.querySelector('.errors'); e.hidden = false; e.textContent = 'Incorrect PIN.'; f.pin.value = ''; } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('#lockform')) { e.preventDefault(); A.actions.unlock(); } });
   A.on('reset-all', async () => { if (!(await A.confirm('Reset all data?', 'All transactions and changes will be replaced by your initial profile. A backup file will be downloaded first.', 'Download backup and reset', true))) return; await A.downloadBackup(); await A.store.snapshot(A.S, 'Before reset'); const fresh = FE.createDefaultState({ dataset: A.S.meta.dataset }); fresh.meta.revision = A.S.meta.revision + 1; fresh.meta.lastBackupAt = A.S.meta.lastBackupAt; A.S = fresh; await A.store.save(A.S); A.render(); A.toast('Reset to initial profile'); });
 
@@ -126,7 +127,7 @@
     await A.store.snapshot(A.S, 'Before restore');
     const st = v.state; st.meta.revision = A.S.meta.revision + 1; st.meta.lastBackupAt = st.meta.lastBackupAt || A.S.meta.lastBackupAt;
     FE.audit(st, 'restore', 'backup', '-', 'Restored from backup exported ' + (v.exportedAt || ''));
-    FE.ensureObligations(st, FE.addDays(A.today(), 100)); A.S = st; await A.store.save(A.S); A.ui = {}; A.render(); A.toast('Backup restored');
+    FE.ensureDefaults(st); FE.ensureObligations(st, FE.addDays(A.today(), 100)); A.S = st; await A.store.save(A.S); A.ui = {}; A.render(); A.toast('Backup restored');
   });
   A.on('snap-restore', async ds => {
     const snap = await A.store.getSnapshot(ds.id); if (!snap) return;
@@ -192,7 +193,7 @@
         const maU = FE.latestUpdate(FE.loanById(S, 'ma')) || {}; const np = A.money(d.np, 'Netpayoff'); if (np !== maU.netpayoff || d.npDate !== maU.date) { const ma = FE.loanById(S, 'ma'); const pa = FE.principalAt(ma, A.reqDate(d.npDate)); FE.addLoanUpdate(S, 'ma', { date: d.npDate, principal: pa.principal, netpayoff: np, note: 'Netpayoff entered at setup (principal modelled)' }); }
         if (d.reserve !== '0') { S.settings.emergencyReserve = Number(d.reserve); S.settings.emergencyReserveConfirmed = true; }
         if (d.carDate) { const f = S.funds.find(x => x.id === 'car_annual'); f.spend = { mode: 'dated', plans: [{ date: A.reqDate(d.carDate), amount: 5000000, note: 'Annual car expenditure' }] }; }
-        S.meta.setupComplete = true; FE.audit(S, 'setup', 'profile', '-', 'Initial configuration confirmed');
+        S.meta.setupComplete = true; FE.ensureDefaults(S); S.checkins[A.today()] = { status: 'setup', at: new Date().toISOString() }; FE.audit(S, 'setup', 'profile', '-', 'Initial configuration confirmed');
       }, { throwErrors: true });
     } catch (e) { err.hidden = false; err.textContent = (e.errors || [e.message]).join(' '); window.scrollTo(0, 0); }
   });
@@ -203,7 +204,7 @@
     try { s = await A.store.load(); } catch (e) { console.error(e); }
     if (s) { try { s = FE.migrate(s).state; } catch (e) { document.getElementById('root').innerHTML = String(A.alertBox('critical', 'Stored data needs a newer version of the application', e.message)); return; } }
     else { s = FE.createDefaultState({ dataset: A.testMode ? 'test' : 'live' }); s.meta._force = true; await A.store.save(s); }
-    A.S = s; FE.ensureObligations(A.S, FE.addDays(A.today(), 100));
+    A.S = FE.ensureDefaults(s); FE.ensureObligations(A.S, FE.addDays(A.today(), 100));
     if (A.S.settings.pin) A.locked = true;
     if (navigator.storage && navigator.storage.persist) { navigator.storage.persisted().then(p => p || navigator.storage.persist()).then(p => { A.ui.persisted = !!p; }).catch(() => { A.ui.persisted = false; }); }
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.AndroidBridge) navigator.serviceWorker.register('sw.js').catch(() => { });
@@ -211,5 +212,6 @@
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener && window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => A.afterRender());
     A.render();
     window.__appReady = true;
+    setTimeout(() => A.maybeCheckin(), 300);
   };
 })(window.APP);
