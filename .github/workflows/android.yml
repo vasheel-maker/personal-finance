@@ -1,4 +1,5 @@
 name: Build Android APK
+# Build triggered after KEYSTORE_PASSWORD secret was added
 on:
   push:
     branches: [main]
