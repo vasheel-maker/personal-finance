@@ -1,5 +1,4 @@
 name: Build Android APK
-# Build triggered after KEYSTORE_PASSWORD secret was added
 on:
   push:
     branches: [main]
@@ -31,6 +30,7 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          echo "Secret length: ${#KEYSTORE_PASSWORD}" | tee -a "$RUNNER_TEMP/build.log"
           if [ ${#KEYSTORE_PASSWORD} -lt 16 ]; then
             echo "::error::Add a repository secret named KEYSTORE_PASSWORD (at least 16 characters): Settings > Secrets and variables > Actions > New repository secret"
             exit 1
@@ -46,7 +46,10 @@ jobs:
         env:
           VERSION_CODE: ${{ github.run_number }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: gradle --no-daemon --stacktrace assembleRelease
+        run: |
+          set -o pipefail
+          { java -version 2>&1; gradle --version; echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true; } >> "$RUNNER_TEMP/build.log" 2>&1
+          gradle --no-daemon --stacktrace assembleRelease 2>&1 | tee -a "$RUNNER_TEMP/build.log"
       - name: Publish the APK on the site
         run: |
           mkdir -p download
@@ -60,6 +63,19 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
           git push -f origin HEAD:gh-pages
+      - name: Save the log for diagnosis if anything failed
+        if: failure()
+        run: |
+          cp "$RUNNER_TEMP/build.log" /tmp/build.log 2>/dev/null || echo "no log captured" > /tmp/build.log
+          echo "Failed run ${{ github.run_number }} at $(date -u)" >> /tmp/build.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan apk-build-log
+          git rm -rq --cached . || true
+          cp /tmp/build.log build.log
+          git add build.log
+          git commit -qm "Build log (run ${{ github.run_number }})"
+          git push -f origin apk-build-log
       - uses: actions/upload-artifact@v4
         with:
           name: PersonalFinance-apk
